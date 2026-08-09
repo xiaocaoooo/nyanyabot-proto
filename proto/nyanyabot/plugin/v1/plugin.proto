@@ -1,0 +1,132 @@
+syntax = "proto3";
+
+package nyanyabot.plugin.v1;
+
+// PluginService is implemented by every plugin process.
+service PluginService {
+  rpc Describe(DescribeRequest) returns (DescribeResponse);
+  rpc Configure(ConfigureRequest) returns (ConfigureResponse);
+  rpc Invoke(InvokeRequest) returns (InvokeResponse);
+  rpc Handle(HandleRequest) returns (HandleResponse);
+  rpc Status(StatusRequest) returns (StatusResponse);
+  rpc AttachHost(AttachHostRequest) returns (AttachHostResponse);
+  rpc Shutdown(ShutdownRequest) returns (ShutdownResponse);
+}
+
+// HostService is implemented by the host and shared by all plugins.
+service HostService {
+  rpc CallOneBot(CallOneBotRequest) returns (CallOneBotResponse);
+  rpc CallDependency(CallDependencyRequest) returns (CallDependencyResponse);
+  rpc GetStats(GetStatsRequest) returns (GetStatsResponse);
+}
+
+message DescribeRequest {}
+
+message DescribeResponse {
+  // UTF-8 JSON PluginDescriptor
+  bytes descriptor_json = 1;
+}
+
+message ConfigureRequest {
+  // UTF-8 JSON object for plugin configuration
+  bytes config_json = 1;
+}
+
+message ConfigureResponse {}
+
+message InvokeRequest {
+  string method = 1;
+  // UTF-8 JSON params
+  bytes params_json = 2;
+  // Filled by host; plugins must ignore any self-supplied value.
+  string caller_plugin_id = 3;
+}
+
+message InvokeResponse {
+  // UTF-8 JSON result on success
+  bytes result_json = 1;
+  StructuredError error = 2;
+}
+
+message CommandMatch {
+  string full = 1;
+  repeated string groups = 2;
+}
+
+message HandleRequest {
+  string listener_id = 1;
+  // Raw OneBot event as UTF-8 JSON
+  bytes event_raw_json = 2;
+  CommandMatch match = 3;
+  string trace_id = 4;
+}
+
+message HandleResponse {
+  // Reserved for future declarative actions; currently empty JSON object.
+  bytes result_json = 1;
+}
+
+message StatusRequest {}
+
+message StatusResponse {
+  string status = 1;
+}
+
+message AttachHostRequest {
+  string host_addr = 1;
+  string token = 2;
+  string plugin_id = 3;
+}
+
+message AttachHostResponse {}
+
+message ShutdownRequest {}
+
+message ShutdownResponse {}
+
+message CallOneBotRequest {
+  string action = 1;
+  // UTF-8 JSON params
+  bytes params_json = 2;
+  string trace_id = 3;
+  int64 self_id = 4;
+}
+
+message CallOneBotResponse {
+  // UTF-8 JSON OneBot API response
+  bytes response_json = 1;
+}
+
+message CallDependencyRequest {
+  string target_plugin_id = 1;
+  string method = 2;
+  bytes params_json = 3;
+}
+
+message CallDependencyResponse {
+  bytes result_json = 1;
+  StructuredError error = 2;
+}
+
+message GetStatsRequest {}
+
+message GetStatsResponse {
+  int64 recv_count = 1;
+  int64 sent_count = 2;
+  // RFC3339 timestamp
+  string start_time = 3;
+  string uptime = 4;
+}
+
+enum ErrorCode {
+  ERROR_CODE_UNSPECIFIED = 0;
+  ERROR_CODE_FORBIDDEN = 1;
+  ERROR_CODE_NOT_FOUND = 2;
+  ERROR_CODE_INVALID_PARAMS = 3;
+  ERROR_CODE_INTERNAL = 4;
+}
+
+message StructuredError {
+  ErrorCode code = 1;
+  string message = 2;
+}
