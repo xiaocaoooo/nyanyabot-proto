@@ -115,3 +115,17 @@ impl From<pb::StructuredError> for StructuredError {
         Self::from_pb(value)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn error_code_roundtrip_strings() {
+        assert_eq!(ErrorCode::from_str_loose("not_found"), ErrorCode::NotFound);
+        assert_eq!(ErrorCode::Forbidden.as_str(), "FORBIDDEN");
+        let err = StructuredError::not_found("missing");
+        assert_eq!(err.code, ErrorCode::NotFound);
+        assert!(err.to_string().contains("NOT_FOUND"));
+    }
+}

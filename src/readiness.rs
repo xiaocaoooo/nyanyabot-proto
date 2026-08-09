@@ -66,3 +66,28 @@ pub fn write_readiness(readiness: &Readiness) -> io::Result<()> {
     out.flush()?;
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn readiness_roundtrip_and_validate() {
+        let token = generate_token();
+        assert_eq!(token.len(), 64);
+        let r = Readiness::new("127.0.0.1:1234", token.clone());
+        let line = r.to_json_line().unwrap();
+        let parsed = Readiness::parse_line(&line).unwrap();
+        assert_eq!(parsed, r);
+        assert!(parsed.validate().is_ok());
+    }
+
+    #[test]
+    fn readiness_rejects_bad_token_or_version() {
+        let mut r = Readiness::new("127.0.0.1:1", "abcd");
+        assert!(r.validate().is_err());
+        r.token = "a".repeat(64);
+        r.protocol_version = "nope".into();
+        assert!(r.validate().is_err());
+    }
+}

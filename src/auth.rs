@@ -46,3 +46,25 @@ pub fn require_token<T>(request: &Request<T>, expected: &str) -> Result<(), Stat
         None => Err(Status::unauthenticated("missing plugin token")),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tonic::Request;
+
+    #[test]
+    fn require_token_accepts_matching_metadata() {
+        let mut req = Request::new(());
+        req.metadata_mut()
+            .insert(TOKEN_METADATA_KEY, MetadataValue::try_from("abc").unwrap());
+        assert!(require_token(&req, "abc").is_ok());
+        assert!(require_token(&req, "nope").is_err());
+    }
+
+    #[test]
+    fn extract_token_none_without_metadata() {
+        let req = Request::new(());
+        assert!(extract_token(&req).is_none());
+        assert!(require_token(&req, "x").is_err());
+    }
+}
