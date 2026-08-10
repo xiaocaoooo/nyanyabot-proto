@@ -100,7 +100,10 @@ impl HostClient {
     }
 
     /// Notify host that the current command handle is effective (passed plugin-side filters).
-    pub async fn report_command_effective(&mut self, trace_id: &str) -> Result<(), StructuredError> {
+    pub async fn report_command_effective(
+        &mut self,
+        trace_id: &str,
+    ) -> Result<(), StructuredError> {
         let req = ReportCommandProgressRequest {
             trace_id: trace_id.to_string(),
             stage: "effective".to_string(),
