@@ -81,7 +81,22 @@ pub struct CommandMatch {
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
-pub struct HandleResult {}
+pub struct HandleResult {
+    /// Whether this handle invocation actually processed the command.
+    /// Soft-filter / no-op paths should leave this false (default).
+    #[serde(default)]
+    pub handled: bool,
+}
+
+impl HandleResult {
+    pub fn handled() -> Self {
+        Self { handled: true }
+    }
+
+    pub fn ignored() -> Self {
+        Self { handled: false }
+    }
+}
 
 fn empty_object() -> Value {
     Value::Object(Default::default())

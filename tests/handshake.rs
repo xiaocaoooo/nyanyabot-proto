@@ -46,7 +46,7 @@ impl Plugin for DummyPlugin {
         _match_data: Option<CommandMatch>,
         _trace_id: &str,
     ) -> Result<HandleResult, StructuredError> {
-        Ok(HandleResult {})
+        Ok(HandleResult::default())
     }
 
     async fn status(&self) -> Result<String, StructuredError> {

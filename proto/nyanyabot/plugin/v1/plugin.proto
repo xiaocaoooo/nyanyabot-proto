@@ -18,6 +18,8 @@ service HostService {
   rpc CallOneBot(CallOneBotRequest) returns (CallOneBotResponse);
   rpc CallDependency(CallDependencyRequest) returns (CallDependencyResponse);
   rpc GetStats(GetStatsRequest) returns (GetStatsResponse);
+  // Plugin reports command progress so host can react (e.g. emoji like).
+  rpc ReportCommandProgress(ReportCommandProgressRequest) returns (ReportCommandProgressResponse);
 }
 
 message DescribeRequest {}
@@ -117,6 +119,14 @@ message GetStatsResponse {
   string start_time = 3;
   string uptime = 4;
 }
+
+message ReportCommandProgressRequest {
+  string trace_id = 1;
+  // First-class stage: "effective" (more may be added later).
+  string stage = 2;
+}
+
+message ReportCommandProgressResponse {}
 
 enum ErrorCode {
   ERROR_CODE_UNSPECIFIED = 0;

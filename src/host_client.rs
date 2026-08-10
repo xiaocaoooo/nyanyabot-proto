@@ -5,7 +5,10 @@ use tonic::transport::Channel;
 use crate::auth::TokenInterceptor;
 use crate::error::{ErrorCode, StructuredError};
 use crate::pb::host_service_client::HostServiceClient;
-use crate::pb::{CallDependencyRequest, CallOneBotRequest, GetStatsRequest, GetStatsResponse};
+use crate::pb::{
+    CallDependencyRequest, CallOneBotRequest, GetStatsRequest, GetStatsResponse,
+    ReportCommandProgressRequest,
+};
 
 type AuthedHostClient =
     HostServiceClient<tonic::service::interceptor::InterceptedService<Channel, TokenInterceptor>>;
@@ -94,5 +97,18 @@ impl HostClient {
             .await
             .map(|r| r.into_inner())
             .map_err(|s| StructuredError::internal(s.to_string()))
+    }
+
+    /// Notify host that the current command handle is effective (passed plugin-side filters).
+    pub async fn report_command_effective(&mut self, trace_id: &str) -> Result<(), StructuredError> {
+        let req = ReportCommandProgressRequest {
+            trace_id: trace_id.to_string(),
+            stage: "effective".to_string(),
+        };
+        self.inner
+            .report_command_progress(Request::new(req))
+            .await
+            .map_err(|s| StructuredError::internal(s.to_string()))?;
+        Ok(())
     }
 }
