@@ -21,7 +21,6 @@ tokio-stream = "0.1"
 tonic = { version = "0.12", features = ["transport"] }
 tower = "0.5"
 tracing = "0.1"
-uuid = { version = "1", features = ["v4"] }
 
 [build-dependencies]
 prost-build = "0.13"
