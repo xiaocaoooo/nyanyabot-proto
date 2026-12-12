@@ -290,8 +290,9 @@ async fn shutdown(&self) -> Result<(), StructuredError>;
 
 因此：
 
-- 禁止 `println!`、`print!`、`dbg!` 等任何写入 stdout 的宏。`eprintln!` 与
-  `writeln!(std::io::stderr(), ...)` 是允许的。
+- 禁止 `println!`、`print!`、`write!(std::io::stdout(), ..)`，以及默认输出到 stdout 的第三方日志库。
+  写入 stderr 的形式都是正确的：`eprintln!`、`eprint!`、`writeln!(std::io::stderr(), ..)`。（`dbg!`
+  写往 stderr，因此不会破坏握手 —— 但也不要把带上线。）
 - 使用**默认 writer 的 `tracing_subscriber` 会写 stdout**，从而破坏握手。必须把它固定到 stderr，
   仓库内置插件正是这样做的：
 

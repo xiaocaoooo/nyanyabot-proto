@@ -314,8 +314,10 @@ perfectly healthy apart from being unreadable.
 
 Therefore:
 
-- `println!`, `print!`, `dbg!`, and `eprintln!`-style macros writing to stdout are forbidden.
-  `eprintln!` and `writeln!(std::io::stderr(), ...)` are fine.
+- Anything that writes to stdout is forbidden: `println!`, `print!`,
+  `write!(std::io::stdout(), ..)`, and third-party loggers that default to stdout. Anything that
+  writes to stderr is correct: `eprintln!`, `eprint!`, `writeln!(std::io::stderr(), ..)`. (`dbg!`
+  writes to stderr, so it will not corrupt the handshake - but do not ship it.)
 - A `tracing_subscriber` set up with its **default writer logs to stdout** and will break the
   handshake. Pin it to stderr, which is what the shipped plugins do:
 
